@@ -1,0 +1,169 @@
+{
+  "$schema": "https://charm.land/crush.json",
+  "providers": {
+    "my-router": {
+      "type": "openai-compat",
+      "api_key": "sk-local",
+      "base_url": "http://localhost:8000/v1",
+      "models": [
+        {
+          "id": "google_gemini",
+          "name": "Gemini (1M Context - Alternative)",
+          "context_window": 1000000,
+          "default_max_tokens": 8192,
+          "can_reason": false,
+          "supports_tools": true
+        },
+        {
+          "id": "openrouter_owl",
+          "name": "OWL Alpha (Fallback - 1M Context)",
+          "context_window": 1000000,
+          "default_max_tokens": 8192,
+          "can_reason": true,
+          "supports_tools": true,
+          "description": "Long context reading only (no tools)"
+        },
+        {
+          "id": "groq",
+          "name": "Groq Llama 3.3 70B (Fast)",
+          "context_window": 131072,
+          "default_max_tokens": 4096,
+          "can_reason": false,
+          "supports_tools": true
+        },
+        {
+          "id": "cerebras",
+          "name": "Cerebras (gpt-oss-120b - 1M Context)",
+          "context_window": 1000000,
+          "default_max_tokens": 8192,
+          "can_reason": false,
+          "supports_tools": true
+        },
+        {
+          "id": "sambanova",
+          "name": "SambaNova (Llama 3.3 70B - Backup)",
+          "context_window": 131072,
+          "default_max_tokens": 8192,
+          "can_reason": false,
+          "supports_tools": true
+        },
+        {
+          "id": "mistral",
+          "name": "Mistral AI (YOLO Mode - 60 RPM)",
+          "context_window": 131072,
+          "default_max_tokens": 8192,
+          "can_reason": false,
+          "supports_tools": true
+        }
+      ]
+    }
+  },
+  "default_model": {
+    "large": {
+      "provider": "my-router",
+      "model": "mistral"
+    },
+    "small": {
+      "provider": "my-router",
+      "model": "groq"
+    }
+  },
+  "mcp": {
+    "memory": {
+      "type": "stdio",
+      "command": "/home/zoro/.nvm/versions/node/v20.20.2/bin/node",
+      "args": [
+        "/home/zoro/.nvm/versions/node/v20.20.2/lib/node_modules/@modelcontextprotocol/server-memory/dist/index.js"
+      ],
+      "env": {
+        "MEMORY_FILE_PATH": "/home/zoro/.config/crush/memory/threat-intel.json"
+      },
+      "timeout": 30
+    },
+    "filesystem": {
+      "type": "stdio",
+      "command": "/home/zoro/.nvm/versions/node/v20.20.2/bin/node",
+      "args": [
+        "/home/zoro/.nvm/versions/node/v20.20.2/lib/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+        "/home/zoro/projects"
+      ],
+      "timeout": 10
+    },
+    "sequential-thinking": {
+      "type": "stdio",
+      "command": "/home/zoro/.nvm/versions/node/v20.20.2/bin/node",
+      "args": [
+        "/home/zoro/.nvm/versions/node/v20.20.2/lib/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"
+      ],
+      "timeout": 60
+    },
+    "browser": {
+      "type": "stdio",
+      "command": "/home/zoro/.nvm/versions/node/v20.20.2/bin/node",
+      "args": [
+        "/home/zoro/.nvm/versions/node/v20.20.2/lib/node_modules/@playwright/mcp/cli.js",
+        "--headless",
+        "--no-sandbox"
+      ],
+      "env": {
+        "PATH": "/usr/local/bin:/home/zoro/.nvm/versions/node/v20.20.2/bin:/usr/bin:/bin"
+      },
+      "timeout": 120
+    },
+    "fetch": {
+      "type": "stdio",
+      "command": "/home/zoro/.local/bin/mcp-server-fetch",
+      "timeout": 30
+    },
+    "context7": {
+      "type": "stdio",
+      "command": "/home/zoro/.nvm/versions/node/v20.20.2/bin/node",
+      "args": [
+        "/home/zoro/.nvm/versions/node/v20.20.2/lib/node_modules/@upstash/context7-mcp/dist/index.js"
+      ],
+      "timeout": 30
+    },
+    "github": {
+      "type": "stdio",
+      "command": "/usr/local/bin/github-mcp-server",
+      "args": [
+        "stdio"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PAT}"
+      },
+      "timeout": 60
+    },
+    "git": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-server-git",
+        "--repository",
+        "/home/zoro/projects"
+      ],
+      "timeout": 30
+    }
+  },
+  "tools": {
+    "ls": {
+      "max_depth": 3,
+      "max_items": 1000
+    },
+    "grep": {}
+  },
+  "options": {
+    "skills_paths": [
+      "/home/zoro/.config/crush/skills"
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "bash",
+      "edit",
+      "write",
+      "fetch",
+      "view"
+    ]
+  }
+}

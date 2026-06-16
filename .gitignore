@@ -1,0 +1,22 @@
+# Memory and personal data
+memory/
+*.db
+*.sqlite
+*.log
+
+# Backups
+*.backup
+*.bak
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.swp
